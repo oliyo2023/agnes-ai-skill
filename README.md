@@ -91,6 +91,55 @@ python scripts/generate.py video \
     └── generate.py     # 核心生成脚本（零依赖标准库）
 ```
 
+## 在其他 agent 工具中使用（Claude Code / Pi）
+
+本 skill 遵循开放的 [Agent Skills 规范](https://agentskills.io/specification)：一个目录 + 一个带 YAML frontmatter（`name` + `description`）的 `SKILL.md`，外加可执行脚本。因此除了原生的 ZCode / Codex，也能直接在同样遵循该规范的工具里加载。
+
+> 约束：frontmatter 的 `name` 必须与父目录名一致——本 skill 的 `name: agnes-ai` 与目录名 `agnes-ai` 已匹配，**安装时请保持目录名为 `agnes-ai`，不要改名**。
+
+### 通用前置：配置 API Key
+
+无论在哪个工具里，先设好环境变量（见上文"环境与鉴权"）。脚本通过 `AGNES_API_KEY` 读取，不依赖工具自身的配置。
+
+### Claude Code
+
+```bash
+# 个人级（所有项目可用）
+git clone https://github.com/oliyo2023/agnes-ai-skill ~/.claude/skills/agnes-ai
+
+# 或项目级（仅当前项目）
+mkdir -p .claude/skills
+git clone https://github.com/oliyo2023/agnes-ai-skill .claude/skills/agnes-ai
+```
+
+克隆后重启 Claude Code 会话，skill 会被自动发现。`agents/openai.yaml` 是 ZCode 专用元数据，Claude Code 会忽略它，无害。
+
+### Pi（earendil-works/pi）
+
+```bash
+# 放进 Pi 的 skills 目录（默认 ~/.pi/skills/，可在配置中覆盖）
+git clone https://github.com/oliyo2023/agnes-ai-skill ~/.pi/skills/agnes-ai
+```
+
+重启 Pi 会话后即可触发。Pi 同样遵循 Agent Skills 规范，frontmatter 字段已兼容。
+
+### 触发方式
+
+安装后无需手动调用——在对话里提到 "Agnes" 或明确要用 Agnes 出图/出视频时，agent 会按 `description` 自动加载本 skill 并执行 `scripts/generate.py`。示例：
+
+```
+用 agnes 生成一张赛博朋克城市夜景
+用 agnes 生成一段 5 秒的海浪视频
+```
+
+### 工具兼容性小结
+
+| 工具 | 可用 | 备注 |
+|------|------|------|
+| ZCode / Codex | ✅ 原生 | 含 `agents/openai.yaml` 元数据 |
+| Claude Code | ✅ | 放进 `~/.claude/skills/` 或项目 `.claude/skills/` |
+| Pi | ✅ | 放进 `~/.pi/skills/` |
+
 ## 错误排查
 
 | 现象 | 排查 |

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agnes AI"
+  short_description: "Generate images and videos via Agnes AI API"
+  default_prompt: "Use $agnes-ai to generate an image or video."
